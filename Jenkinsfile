@@ -9,6 +9,7 @@ pipeline {
     options {
         timestamps()
         skipDefaultCheckout(true)
+        disableConcurrentBuilds()
     }
 
     stages {
@@ -43,19 +44,20 @@ pipeline {
             }
         }
 
-         stage('Verify Docker Hub Credential') {
+        stage('Verify Docker Hub Credential') {
             steps {
                 withCredentials([
-                    string(
-                        credentialsId: 'dockerhub-token',
-                        variable: 'DOCKERHUB_TOKEN'
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKERHUB_USERNAME',
+                        passwordVariable: 'DOCKERHUB_TOKEN'
                     )
                 ]) {
                     sh '''
-                        if [ -n "$DOCKERHUB_TOKEN" ]; then
-                            echo "Docker Hub credential: PASS"
+                        if [ -n "$DOCKERHUB_USERNAME" ] && [ -n "$DOCKERHUB_TOKEN" ]; then
+                            echo "Docker Hub credentials: PASS"
                         else
-                            echo "Docker Hub credential: FAIL"
+                            echo "Docker Hub credentials: FAIL"
                             exit 1
                         fi
                     '''
