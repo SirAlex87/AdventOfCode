@@ -42,6 +42,26 @@ pipeline {
                 )
             }
         }
+
+         stage('Verify Docker Hub Credential') {
+            steps {
+                withCredentials([
+                    string(
+                        credentialsId: 'dockerhub-token',
+                        variable: 'DOCKERHUB_TOKEN'
+                    )
+                ]) {
+                    sh '''
+                        if [ -n "$DOCKERHUB_TOKEN" ]; then
+                            echo "Docker Hub credential: PASS"
+                        else
+                            echo "Docker Hub credential: FAIL"
+                            exit 1
+                        fi
+                    '''
+                }
+            }
+        }
     }
 
     post {
