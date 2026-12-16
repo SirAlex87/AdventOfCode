@@ -1,6 +1,8 @@
 pipeline {
 
-    agent any
+   agent {
+        label 'docker-agent'
+    }
 
     tools {
         maven 'Maven-3.9'
