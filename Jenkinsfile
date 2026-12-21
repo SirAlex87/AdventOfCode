@@ -66,6 +66,33 @@ pipeline {
                 }
             }
         }
+
+        stage('Build Docker Image') {
+            steps {
+                sh '''
+                    set -eu
+
+                    echo "=== BUILDKIT VERSION ==="
+                    buildctl --version
+
+                    echo "=== BUILDKIT BUILD ==="
+
+                    buildctl \
+                      --addr tcp://buildkit:1234 \
+                      --tlscacert /home/jenkins/buildkit-certs/ca.crt \
+                      --tlscert /home/jenkins/buildkit-certs/client.crt \
+                      --tlskey /home/jenkins/buildkit-certs/client.key \
+                      build \
+                      --frontend dockerfile.v0 \
+                      --local context=. \
+                      --local dockerfile=. \
+                      --output type=oci,dest=../adventofcode-ci-image.tar
+
+                    echo "=== BUILD COMPLETED ==="
+                '''
+            }
+        }
+
     }
 
     post {
