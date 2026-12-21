@@ -66,30 +66,51 @@ pipeline {
                 }
             }
         }
-
-        stage('Build Docker Image') {
+        stage('Build and Push Docker Image') {
             steps {
-                sh '''
-                    set -eu
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKERHUB_USERNAME',
+                        passwordVariable: 'DOCKERHUB_TOKEN'
+                    )
+                ]) {
+                    sh '''
+                        set -eu
+                        set +x
 
-                    echo "=== BUILDKIT VERSION ==="
-                    buildctl --version
+                        export DOCKER_CONFIG="$(mktemp -d)"
+                        chmod 700 "$DOCKER_CONFIG"
 
-                    echo "=== BUILDKIT BUILD ==="
+                        trap 'rm -rf "$DOCKER_CONFIG"' EXIT
 
-                    buildctl \
-                      --addr tcp://buildkit:1234 \
-                      --tlscacert /home/jenkins/buildkit-certs/ca.crt \
-                      --tlscert /home/jenkins/buildkit-certs/client.crt \
-                      --tlskey /home/jenkins/buildkit-certs/client.key \
-                      build \
-                      --frontend dockerfile.v0 \
-                      --local context=. \
-                      --local dockerfile=. \
-                      --output type=oci,dest=../adventofcode-ci-image.tar
+                        AUTH="$(printf '%s:%s' "$DOCKERHUB_USERNAME" "$DOCKERHUB_TOKEN" | base64 | tr -d '\\n')"
 
-                    echo "=== BUILD COMPLETED ==="
-                '''
+                        printf '{"auths":{"https://index.docker.io/v1/":{"auth":"%s"}}}\\n' \
+                          "$AUTH" > "$DOCKER_CONFIG/config.json"
+
+                        chmod 600 "$DOCKER_CONFIG/config.json"
+                        unset AUTH
+
+                        echo "=== BUILDKIT VERSION ==="
+                        buildctl --version
+
+                        echo "=== BUILD AND PUSH ==="
+
+                        buildctl \
+                          --addr tcp://buildkit:1234 \
+                          --tlscacert /home/jenkins/buildkit-certs/ca.crt \
+                          --tlscert /home/jenkins/buildkit-certs/client.crt \
+                          --tlskey /home/jenkins/buildkit-certs/client.key \
+                          build \
+                          --frontend dockerfile.v0 \
+                          --local context=. \
+                          --local dockerfile=. \
+                          --output type=image,name=docker.io/alessandroborzacchiello/adventofcode:jenkins-test,push=true
+
+                        echo "=== PUSH COMPLETED ==="
+                    '''
+                }
             }
         }
 
