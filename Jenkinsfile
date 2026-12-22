@@ -36,6 +36,11 @@ pipeline {
                     ).trim()
 
                     env.DOCKER_IMAGE_TAG = "sha-${env.GIT_SHA_SHORT}"
+                    env.OCI_CREATED = sh(
+                        script: "date -u +%Y-%m-%dT%H:%M:%SZ",
+                        returnStdout: true
+                    ).trim()
+                    echo "OCI created: ${env.OCI_CREATED}"
 
                     echo "Git SHA: ${env.GIT_SHA_FULL}"
                     echo "Docker tag: ${env.DOCKER_IMAGE_TAG}"
@@ -125,6 +130,9 @@ pipeline {
                           --tlskey /home/jenkins/buildkit-certs/client.key \
                           build \
                           --frontend dockerfile.v0 \
+                          --opt "build-arg:OCI_REVISION=${GIT_SHA_FULL}" \
+                          --opt "build-arg:OCI_CREATED=${OCI_CREATED}" \
+                          --opt "build-arg:OCI_VERSION=${DOCKER_IMAGE_TAG}" \
                           --local context=. \
                           --local dockerfile=. \
                           --output "type=image,name=docker.io/alessandroborzacchiello/adventofcode:${DOCKER_IMAGE_TAG},push=true"

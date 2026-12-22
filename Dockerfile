@@ -20,6 +20,16 @@ RUN mvn clean package -DskipTests
 # ============================================================
 
 FROM eclipse-temurin:21-jre
+ARG OCI_REVISION
+ARG OCI_CREATED
+ARG OCI_VERSION
+
+LABEL org.opencontainers.image.source="https://github.com/SirAlex87/AdventOfCode" \
+      org.opencontainers.image.revision="${OCI_REVISION}" \
+      org.opencontainers.image.created="${OCI_CREATED}" \
+      org.opencontainers.image.title="AdventOfCode" \
+      org.opencontainers.image.version="${OCI_VERSION}" \
+      org.opencontainers.image.description="Spring Boot AdventOfCode application"
 
 WORKDIR /app
 
@@ -41,4 +51,3 @@ HEALTHCHECK \
     CMD curl -fsS http://127.0.0.1:8080/actuator/health || exit 1
 
 ENTRYPOINT ["java", "-jar", "application.jar"]
-LABEL org.opencontainers.image.source="https://github.com/SirAlex87/AdventOfCode"
