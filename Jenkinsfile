@@ -22,6 +22,27 @@ pipeline {
             }
         }
 
+        stage('Git Revision') {
+            steps {
+                script {
+                    env.GIT_SHA_FULL = sh(
+                        script: 'git rev-parse HEAD',
+                        returnStdout: true
+                    ).trim()
+
+                    env.GIT_SHA_SHORT = sh(
+                        script: 'git rev-parse --short=7 HEAD',
+                        returnStdout: true
+                    ).trim()
+
+                    env.DOCKER_IMAGE_TAG = "sha-${env.GIT_SHA_SHORT}"
+
+                    echo "Git SHA: ${env.GIT_SHA_FULL}"
+                    echo "Docker tag: ${env.DOCKER_IMAGE_TAG}"
+                }
+            }
+        }
+
         stage('Verify Environment') {
             steps {
                 sh 'java -version'
