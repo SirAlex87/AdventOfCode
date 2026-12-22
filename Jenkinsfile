@@ -127,8 +127,7 @@ pipeline {
                           --frontend dockerfile.v0 \
                           --local context=. \
                           --local dockerfile=. \
-                          --output type=image,name=docker.io/alessandroborzacchiello/adventofcode:jenkins-test,push=true
-
+                          --output "type=image,name=docker.io/alessandroborzacchiello/adventofcode:${DOCKER_IMAGE_TAG},push=true"
                         echo "=== PUSH COMPLETED ==="
                     '''
                 }
